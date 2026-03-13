@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="中航产品申赎日历 - 全面的申购赎回信息一览">
+    <meta name="keywords" content="中航, 产品, 申赎日历, 申购, 赎回, 投资">
+    <title>中航产品申赎日历</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* Wealth Data Storytelling UI Theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        html::-webkit-scrollbar {
+            display: none;
+        }
+        
+        body {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #1e293b;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+        
+        .controls {
+            background-color: white;
+            padding: 24px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .search-box:focus {
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .filter-select {
+            padding: 12px 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background-color: #f8fafc;
+            outline: none;
+            min-width: 160px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .filter-select:focus {
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .export-png-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .export-png-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+        }
+        
+        .export-png-btn:active {
+            transform: translateY(0);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .product-selection {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .select-product {
+            margin: 0;
+            transform: scale(1.2);
+            accent-color: #d4af37;
+        }
+        
+        .select-product-label {
+            cursor: pointer;
+        }
+        
+        .instructions {
+            background-color: #f0f9ff;
+            color: #1e3a8a;
+            padding: 16px;
+            text-align: center;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #e0f2fe;
+            font-weight: 400;
+        }
+        
+        .instructions strong {
+            font-weight: 600;
+        }
+        
+        .stats-bar {
+            background-color: white;
+            padding: 14px 24px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .product-groups {
+            padding: 24px;
+        }
+        
+        .product-group {
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+        
+        .group-title {
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 18px 24px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-bottom: 1px solid #e2e8f0;
+            border-left: 4px solid #d4af37;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .product-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            animation: fadeInUp 0.6s ease-out backwards;
+            animation-fill-mode: both;
+        }
+        
+        .product-card:nth-child(n) { animation-delay: calc(n * 0.05s); }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e1;
+        }
+        
+        .product-header {
+            background: #ffffff;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #0f172a;
+        }
+        
+        .product-tag {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(212, 175, 55, 0.3);
+        }
+        
+        .product-details {
+            padding: 20px;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        
+        .detail-label {
+            flex: 0 0 100px;
+            font-weight: 500;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .detail-value {
+            flex: 1;
+            color: #334155;
+            word-break: break-word;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .date-section {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .date-section .detail-row {
+            border-bottom: 1px dashed #fcd34d;
+        }
+        
+        .date-section .detail-label {
+            color: #92400e;
+        }
+        
+        .date-section .detail-value {
+            color: #78350f;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 24px;
+            background: white;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .header h1 { font-size: 1.8rem; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .search-box { min-width: auto; }
+            .products-grid { grid-template-columns: 1fr; }
+            .product-name { font-size: 1.05rem; }
+            .detail-label { flex: 0 0 85px; font-size: 0.85rem; }
+            .detail-value { font-size: 0.9rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .header { padding: 24px 16px; }
+            .header h1 { font-size: 1.5rem; }
+            .product-header {
+                padding: 14px 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .product-tag { align-self: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>中航产品申赎日历</h1>
+            <p>全面的申购赎回信息一览 - 实时更新，方便查询</p>
+        </div>
+        
+        <div class="controls">
+            <input type="text" class="search-box" id="searchInput" placeholder="搜索产品名称、费用、开放日等...">
+            <select class="filter-select" id="frequencyFilter">
+                <option value="">全部开放频率</option>
+                <option value="日开">每日开放</option>
+                <option value="周开">每周开放</option>
+                <option value="月开">每月开放</option>
+            </select>
+            <button class="export-png-btn" id="exportAllPngBtn">
+                <span id="exportAllPngBtnText">🖼️ 导出全部产品长图</span>
+            </button>
+            <button class="export-png-btn" id="exportSelectedPngBtn" style="background: linear-gradient(to right, #ffc107, #e0a800);">
+                <span id="exportSelectedPngBtnText">🖼️ 导出选中产品图片</span>
+            </button>
+        </div>
+        
+        <div class="instructions">
+            <strong>💡 提示：</strong> 使用上方搜索框快速查找产品，点击产品卡片查看详情
+        </div>
+        
+        <div class="stats-bar" id="statsBar">
+            共 <span id="totalCount">0</span> 个产品，当前显示 <span id="visibleCount">0</span> 个
+        </div>
+        
+        <div class="product-groups" id="productGroups">
+<div class="product-group" id="group-日开"><div class="group-title">每日开放产品</div><div class="products-grid">
+            <div class="product-card" data-frequency="日开" data-product-name="对冲五号B类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="对冲五号B类" id="chk_对冲五号B类" />
+                        <label for="chk_对冲五号B类" class="product-name">对冲五号B类</label>
+                    </div>
+                    <div class="product-tag">每日开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.20%<br>申购费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每日开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-1 (提前一天)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>每个交易日</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="日开" data-product-name="300指数增强一号B类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="300指数增强一号B类" id="chk_300指数增强一号B类" />
+                        <label for="chk_300指数增强一号B类" class="product-name">300指数增强一号B类</label>
+                    </div>
+                    <div class="product-tag">每日开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提16%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每日开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-1 (提前1天)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>每个交易日</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="日开" data-product-name="300指数增强一号C类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="300指数增强一号C类" id="chk_300指数增强一号C类" />
+                        <label for="chk_300指数增强一号C类" class="product-name">300指数增强一号C类</label>
+                    </div>
+                    <div class="product-tag">每日开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每日开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-1 (提前1天)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>每个交易日</div></div>
+                    </div>
+                </div>
+            </div>
+    </div></div><div class="product-group" id="group-周开"><div class="group-title">每周开放产品</div><div class="products-grid">
+            <div class="product-card" data-frequency="周开" data-product-name="航富中证1000指数增强一号">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航富中证1000指数增强一号" id="chk_航富中证1000指数增强一号" />
+                        <label for="chk_航富中证1000指数增强一号" class="product-name">航富中证1000指数增强一号</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: ＜500万，1%,≥500万，0%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周二开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-3～T-1 (周四至下周一)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-3～T (周四至下周二)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="航富全市场增强一号A类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航富全市场增强一号A类" id="chk_航富全市场增强一号A类" />
+                        <label for="chk_航富全市场增强一号A类" class="product-name">航富全市场增强一号A类</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">180天</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: 200万：1%，≥200万，＜300万：0.5；≥300万：0</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周五开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-4～T-1 (周一到周四)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-4～T</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="航富全市场增强一号B类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航富全市场增强一号B类" id="chk_航富全市场增强一号B类" />
+                        <label for="chk_航富全市场增强一号B类" class="product-name">航富全市场增强一号B类</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">180天</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>销售服务费: 0.50%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周五开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-4～T-1 (周一到周四)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-4～T</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="航享300指数增强一号">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航享300指数增强一号" id="chk_航享300指数增强一号" />
+                        <label for="chk_航享300指数增强一号" class="product-name">航享300指数增强一号</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.20%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周二开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-4～T-1 (周三至下周一)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-4～T (周三至下周二)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="A500指数增强一号A类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="A500指数增强一号A类" id="chk_A500指数增强一号A类" />
+                        <label for="chk_A500指数增强一号A类" class="product-name">A500指数增强一号A类</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.00%<br>销售服务费: 0.50%<br>申购费: 1%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周第三个交易日</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-1至T-4申购 (周四至下周二)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T (周三)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="A500指数增强一号B类">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="A500指数增强一号B类" id="chk_A500指数增强一号B类" />
+                        <label for="chk_A500指数增强一号B类" class="product-name">A500指数增强一号B类</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提16%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周第三个交易日</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-1至T-4申购 (周四至下周二)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T (周三)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="航富中证2000指数增强三号">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航富中证2000指数增强三号" id="chk_航富中证2000指数增强三号" />
+                        <label for="chk_航富中证2000指数增强三号" class="product-name">航富中证2000指数增强三号</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.00%<br>销售服务费: 0.50%<br>申购费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周二开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-3～T-1 (周四至下周一)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>开放日15:00前提交 (开放日15:00前提交)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="聚宽非线性指增一号A">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="聚宽非线性指增一号A" id="chk_聚宽非线性指增一号A" />
+                        <label for="chk_聚宽非线性指增一号A" class="product-name">聚宽非线性指增一号A</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每自然周的周二与周三（如遇非工作日，则顺延至本周的下一交易日，如无下一交易日则本周不开放）</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>【T-3 ，T-1】及每周二（如开放日未取消） (周四周五，周一周二<br>以周三净值确认)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>【T-3 ，T-1】及每周二周三（如开放日未取消） (周四周五，周一周二周三，以周三净值确认)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="聚宽非线性指增一号B">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="聚宽非线性指增一号B" id="chk_聚宽非线性指增一号B" />
+                        <label for="chk_聚宽非线性指增一号B" class="product-name">聚宽非线性指增一号B</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.00%<br>申购费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提16%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每自然周的周二与周三（如遇非工作日，则顺延至本周的下一交易日，如无下一交易日则本周不开放）</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>【T-3 ，T-1】及每周二（如开放日未取消） (周四周五，周一周二<br>以周三净值确认)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>【T-3 ，T-1】及每周二周三（如开放日未取消） (周四周五，周一周二周三，以周三净值确认)</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="周开" data-product-name="聚宽中证500指数增强九号">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="聚宽中证500指数增强九号" id="chk_聚宽中证500指数增强九号" />
+                        <label for="chk_聚宽中证500指数增强九号" class="product-name">聚宽中证500指数增强九号</label>
+                    </div>
+                    <div class="product-tag">每周开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">无</div></div><div class="detail-row"><div class="detail-label">赎回费率:</div><div class="detail-value">180天内赎回费率1%</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: 1.00%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">绝对计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每周三，遇节假日则顺延至下一个交易日</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-1日前 (周四至下周一)</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-1日前 (周四至下周一)</div></div>
+                    </div>
+                </div>
+            </div>
+    </div></div><div class="product-group" id="group-月开"><div class="group-title">每月开放产品</div><div class="products-grid">
+            <div class="product-card" data-frequency="月开" data-product-name="航富中证500指数增强一号">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航富中证500指数增强一号" id="chk_航富中证500指数增强一号" />
+                        <label for="chk_航富中证500指数增强一号" class="product-name">航富中证500指数增强一号</label>
+                    </div>
+                    <div class="product-tag">每月开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">180天</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: ＜500万，1%,≥500万，0%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">超额计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每月第20日开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-5～T-1</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-5～T</div></div>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="product-card" data-frequency="月开" data-product-name="航富中证500指数增强二号">
+                <div class="product-header">
+                    <div class="product-selection">
+                        <input type="checkbox" class="select-product" data-product-name="航富中证500指数增强二号" id="chk_航富中证500指数增强二号" />
+                        <label for="chk_航富中证500指数增强二号" class="product-name">航富中证500指数增强二号</label>
+                    </div>
+                    <div class="product-tag">每月开放</div>
+                </div>
+                <div class="product-details">
+    <div class="detail-row"><div class="detail-label">锁定期:</div><div class="detail-value">180天</div></div><div class="detail-row"><div class="detail-label">费用:</div><div class="detail-value">管理费: 1.50%<br>申购费: ＜500万，1%,≥500万，0%</div></div><div class="detail-row"><div class="detail-label">计提方式:</div><div class="detail-value">超额计提20%</div></div><div class="detail-row"><div class="detail-label">追加金额:</div><div class="detail-value">追加10万起</div></div>
+                    <div class="date-section">
+                        <div class="detail-row"><div class="detail-label">开放日:</div><div class="detail-value">每月第20日开放</div></div>
+    <div class='detail-row'><div class='detail-label'>申购:</div><div class='detail-value'>T-5～T-1</div></div><div class='detail-row'><div class='detail-label'>赎回:</div><div class='detail-value'>T-5～T</div></div>
+                    </div>
+                </div>
+            </div>
+    </div></div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 中航产品申赎日历 </p>
+        </div>
+    </div>
+    
+    <script>
+        // 统计功能
+        function updateStats() {
+            const totalCount = document.querySelectorAll('.product-card').length;
+            const visibleCount = document.querySelectorAll('.product-card:not(.hidden)').length;
+            
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('visibleCount').textContent = visibleCount;
+        }
+        
+        function cardMatchesSearch(card, searchTerm) {
+            const normalizedSearch = searchTerm.trim().toLowerCase();
+
+            if (!normalizedSearch) {
+                return true;
+            }
+
+            const productName = (card.getAttribute('data-product-name') || '').toLowerCase();
+            const cardText = card.textContent.toLowerCase();
+            const isNumericOnly = /^[0-9]+$/.test(normalizedSearch);
+
+            function hasStandaloneNumericMatch(text, term) {
+                const pattern = new RegExp(`(^|[^a-zA-Z0-9])${term}([^a-zA-Z0-9]|$)`);
+                return pattern.test(text);
+            }
+
+            // 纯数字只按产品名称匹配，避免命中 A500、500万 等无关内容
+            if (isNumericOnly) {
+                return hasStandaloneNumericMatch(productName, normalizedSearch);
+            }
+
+            return cardText.includes(normalizedSearch);
+        }
+
+        // 搜索功能
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                if (cardMatchesSearch(card, searchTerm)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            // 更新分组显示状态
+            updateGroupVisibility();
+            updateStats();
+        });
+        
+        // 过滤功能
+        document.getElementById('frequencyFilter').addEventListener('change', function() {
+            const selectedValue = this.value;
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const cardFrequency = card.getAttribute('data-frequency');
+                if (!selectedValue || cardFrequency === selectedValue) {
+                    // 检查搜索条件
+                    const searchInput = document.getElementById('searchInput').value.toLowerCase();
+                    
+                    if (cardMatchesSearch(card, searchInput)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            // 更新分组显示状态
+            updateGroupVisibility();
+            updateStats();
+        });
+        
+        // 更新分组可见性
+        function updateGroupVisibility() {
+            const groups = document.querySelectorAll('.product-group');
+            
+            groups.forEach(group => {
+                const visibleCards = group.querySelectorAll('.product-card:not(.hidden)');
+                
+                if (visibleCards.length > 0) {
+                    group.classList.remove('hidden');
+                } else {
+                    group.classList.add('hidden');
+                }
+            });
+        }
+        
+        // 下载图片的辅助函数
+        function downloadImage(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // 全部导出PNG功能
+        document.getElementById('exportAllPngBtn').addEventListener('click', function() {
+            const btnText = document.getElementById('exportAllPngBtnText');
+            const originalText = btnText.innerHTML;
+            
+            // 更改按钮状态为加载中
+            btnText.innerHTML = '<span class="loading"></span> 生成中...';
+            this.disabled = true;
+            
+            try {
+                // 获取容器元素
+                const container = document.querySelector('.container');
+                
+                // 临时关闭容器内所有元素的动画，防止截图产生半透明残影
+                const allElements = container.querySelectorAll('*');
+                allElements.forEach(el => {
+                    el.style.animation = 'none';
+                    el.style.transition = 'none';
+                    if (window.getComputedStyle(el).opacity !== '1') {
+                        el.style.opacity = '1';
+                    }
+                });
+                
+                requestAnimationFrame(() => {
+                    // 使用html2canvas截取整个容器
+                    html2canvas(container, {
+                        scale: 2, // 提高分辨率
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff'
+                    }).then(canvas => {
+                        // 将canvas转换为PNG数据
+                        const dataUrl = canvas.toDataURL('image/png');
+                        
+                        // 下载图片
+                        downloadImage(dataUrl, '中航产品申赎日历.png');
+                        
+                        // 恢复清理状态
+                        allElements.forEach(el => {
+                            el.style.animation = '';
+                            el.style.transition = '';
+                            el.style.opacity = '';
+                        });
+                        
+                        // 恢复按钮状态
+                        btnText.innerHTML = originalText;
+                        this.disabled = false;
+                    }).catch(error => {
+                        console.error('PNG生成失败:', error);
+                        alert('PNG生成失败，请重试');
+                        
+                        allElements.forEach(el => {
+                            el.style.animation = '';
+                            el.style.transition = '';
+                            el.style.opacity = '';
+                        });
+                        
+                        btnText.innerHTML = originalText;
+                        this.disabled = false;
+                    });
+                });
+            } catch (error) {
+                console.error('PNG导出错误:', error);
+                alert('PNG导出失败，请重试');
+                btnText.innerHTML = originalText;
+                this.disabled = false;
+            }
+        });
+        
+        // 选择性导出PNG功能
+        document.getElementById('exportSelectedPngBtn').addEventListener('click', function() {
+            const btnText = document.getElementById('exportSelectedPngBtnText');
+            const originalText = btnText.innerHTML;
+            
+            // 更改按钮状态为加载中
+            btnText.innerHTML = '<span class="loading"></span> 生成中...';
+            this.disabled = true;
+            
+            // 获取选中的产品
+            const selectedProducts = [];
+            document.querySelectorAll('.select-product:checked').forEach(checkbox => {
+                selectedProducts.push(checkbox.dataset.productName);
+            });
+            
+            if (selectedProducts.length === 0) {
+                alert('请至少选择一个产品');
+                btnText.innerHTML = originalText;
+                this.disabled = false;
+                return;
+            }
+            
+            try {
+                // 创建一个临时容器来存放选中的产品
+                const allProductCards = document.querySelectorAll('.product-card');
+                const selectedProductCards = [];
+                
+                allProductCards.forEach(card => {
+                    const checkbox = card.querySelector('.select-product');
+                    if (checkbox && checkbox.checked) {
+                        selectedProductCards.push(card);
+                    }
+                });
+                
+                if (selectedProductCards.length === 0) {
+                    alert('请至少选择一个产品');
+                    btnText.innerHTML = originalText;
+                    this.disabled = false;
+                    return;
+                }
+                
+                // 创建临时容器并复制选中的产品卡片
+                const tempContainer = document.createElement('div');
+                tempContainer.className = 'container';
+                tempContainer.style.cssText = 'width: 480px; max-width: 480px; margin: 0 auto; padding: 12px; background: white; font-size: 14px; box-sizing: border-box; position: absolute; left: -9999px; top: 0; z-index: -1;';
+                
+                // 添加标题
+                const header = document.createElement('div');
+                header.className = 'header';
+                header.innerHTML = `
+                    <h1 style="color: white; text-align: center; margin-bottom: 10px; font-weight: 700; font-size: 1.8rem;">中航产品申赎日历</h1>
+                    <p style="font-size: 1rem; opacity: 0.9; text-align: center;">选中的产品 - ${new Date().toLocaleDateString('zh-CN')}</p>
+                `;
+                tempContainer.appendChild(header);
+                
+                // 添加选中的产品卡片
+                const productsGrid = document.createElement('div');
+                productsGrid.className = 'products-grid';
+                productsGrid.style.cssText = 'display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px;';
+                
+                selectedProductCards.forEach(card => {
+                    const clonedCard = card.cloneNode(true);
+                    // 只移除复选框，保留产品名称
+                    const checkbox = clonedCard.querySelector('.select-product');
+                    if (checkbox) {
+                        checkbox.remove();
+                    }
+
+                    // 导出时禁用动画和过渡，避免截图出现半透明“雾感”
+                    clonedCard.style.animation = 'none';
+                    clonedCard.style.transition = 'none';
+                    clonedCard.style.opacity = '1';
+                    clonedCard.style.transform = 'none';
+
+                    clonedCard.querySelectorAll('*').forEach(element => {
+                        element.style.animation = 'none';
+                        element.style.transition = 'none';
+                    });
+
+                    // 导出时使用更接近手机竖屏的紧凑布局，避免中间留白过大
+                    const headerEl = clonedCard.querySelector('.product-header');
+                    const selectionEl = clonedCard.querySelector('.product-selection');
+                    const nameEl = clonedCard.querySelector('.product-name');
+                    const tagEl = clonedCard.querySelector('.product-tag');
+                    const detailsEl = clonedCard.querySelector('.product-details');
+                    const dateSectionEl = clonedCard.querySelector('.date-section');
+
+                    clonedCard.style.borderRadius = '10px';
+
+                    if (headerEl) {
+                        headerEl.style.padding = '12px 14px';
+                        headerEl.style.gap = '10px';
+                    }
+
+                    if (selectionEl) {
+                        selectionEl.style.flex = '1';
+                        selectionEl.style.minWidth = '0';
+                    }
+
+                    if (nameEl) {
+                        nameEl.style.fontSize = '0.98rem';
+                        nameEl.style.lineHeight = '1.4';
+                        nameEl.style.wordBreak = 'break-word';
+                    }
+
+                    if (tagEl) {
+                        tagEl.style.padding = '5px 10px';
+                        tagEl.style.fontSize = '0.75rem';
+                        tagEl.style.flexShrink = '0';
+                    }
+
+                    if (detailsEl) {
+                        detailsEl.style.padding = '14px';
+                    }
+
+                    clonedCard.querySelectorAll('.detail-row').forEach(row => {
+                        row.style.marginBottom = '10px';
+                        row.style.paddingBottom = '10px';
+                    });
+
+                    clonedCard.querySelectorAll('.detail-label').forEach(label => {
+                        label.style.flex = '0 0 68px';
+                        label.style.fontSize = '0.84rem';
+                    });
+
+                    clonedCard.querySelectorAll('.detail-value').forEach(value => {
+                        value.style.fontSize = '0.9rem';
+                        value.style.lineHeight = '1.55';
+                    });
+
+                    if (dateSectionEl) {
+                        dateSectionEl.style.padding = '12px';
+                        dateSectionEl.style.marginTop = '12px';
+                    }
+
+                    productsGrid.appendChild(clonedCard);
+                });
+                
+                tempContainer.appendChild(productsGrid);
+                
+                // 添加到页面
+                document.body.appendChild(tempContainer);
+                
+                // 等待样式稳定后再截图，确保导出清晰
+                requestAnimationFrame(() => {
+                    html2canvas(tempContainer, {
+                        scale: 2, // 提高分辨率
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff'
+                    }).then(canvas => {
+                        // 将canvas转换为PNG数据
+                        const dataUrl = canvas.toDataURL('image/png');
+                        
+                        // 下载图片
+                        downloadImage(dataUrl, `中航产品_选中_${selectedProducts.length}_个.png`);
+                        
+                        // 清理临时元素
+                        document.body.removeChild(tempContainer);
+                        
+                        // 恢复按钮状态
+                        btnText.innerHTML = originalText;
+                        this.disabled = false;
+                    }).catch(error => {
+                        console.error('PNG生成失败:', error);
+                        alert('PNG生成失败，请重试');
+                        btnText.innerHTML = originalText;
+                        this.disabled = false;
+                        
+                        // 清理临时元素（如果存在）
+                        if (document.body.contains(tempContainer)) {
+                            document.body.removeChild(tempContainer);
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('PNG导出错误:', error);
+                alert('PNG导出失败，请重试');
+                btnText.innerHTML = originalText;
+                this.disabled = false;
+            }
+        });
+        
+        // 初始化统计
+        updateStats();
+        
+        // 添加键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + F 聚焦到搜索框
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+    </script>
+</body>
+</html>
+
